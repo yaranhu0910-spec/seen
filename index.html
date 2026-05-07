@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TO BE SEEN — Film Festival</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #080808;
+      --white: #f0ece4;
+      --red: #c0392b;
+      --red-dim: rgba(192, 57, 43, 0.15);
+      --grey: #2a2a2a;
+      --grey-text: #888;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Cormorant Garamond', serif;
+      cursor: none;
+      overflow-x: hidden;
+    }
+
+    /* ── Custom Cursor ── */
+    #cursor {
+      position: fixed;
+      width: 36px; height: 36px;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.08s ease;
+    }
+    #cursor svg { width: 100%; height: 100%; }
+
+    /* ── Eye Background Overlay ── */
+    .eye-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .eye-bg svg {
+      position: absolute;
+      opacity: 0.04;
+    }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.4rem 3rem;
+      background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    nav a {
+      color: var(--grey-text);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--white); }
+    .nav-links { display: flex; gap: 2.5rem; }
+    .nav-logo {
+      color: var(--white);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+    }
+
+    /* ── Hero ── */
+    #hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 6rem 2rem 6rem;
+      z-index: 1;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 2rem;
+    }
+
+    .hero-title {
+      font-size: clamp(5rem, 14vw, 12rem);
+      font-weight: 300;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      margin-bottom: 1.8rem;
+    }
+    .hero-title em {
+      font-style: italic;
+      color: var(--grey-text);
+    }
+
+    /* ── Ornamental rule after title ── */
+    .hero-rule {
+      display: flex;
+      align-items: center;
+      gap: 1.2rem;
+      width: 100%;
+      max-width: 520px;
+      margin-bottom: 1.8rem;
+    }
+    .hero-rule-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, #333);
+    }
+    .hero-rule-line.right {
+      background: linear-gradient(to left, transparent, #333);
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2vw, 1.25rem);
+      font-style: italic;
+      color: var(--grey-text);
+      max-width: 480px;
+      line-height: 1.7;
+      margin-bottom: 2.2rem;
+    }
+
+    /* ── Film ticker strip ── */
+    .hero-films {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 2.4rem;
+      border-top: 1px solid #1e1e1e;
+      border-bottom: 1px solid #1e1e1e;
+      padding: 0.65rem 0;
+      width: 100%;
+      max-width: 600px;
+      overflow: hidden;
+    }
+    .hero-film-item {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.52rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #555;
+      white-space: nowrap;
+      padding: 0 1.1rem;
+      border-right: 1px solid #222;
+      transition: color 0.3s;
+    }
+    .hero-film-item:last-child { border-right: none; }
+    .hero-film-item:hover { color: var(--white); }
+    .hero-film-item span {
+      display: block;
+      font-size: 0.42rem;
+      color: var(--red);
+      letter-spacing: 0.08em;
+      margin-top: 0.2rem;
+      opacity: 0.7;
+    }
+
+    .hero-question {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      border: 1px solid rgba(192,57,43,0.4);
+      color: var(--red);
+      padding: 0.9rem 2rem;
+      text-transform: uppercase;
+      animation: pulse-border 3s ease-in-out infinite;
+      margin-bottom: 2rem;
+    }
+
+    @keyframes pulse-border {
+      0%, 100% { border-color: rgba(192,57,43,0.4); }
+      50% { border-color: rgba(192,57,43,0.9); }
+    }
+
+    /* ── Hero scroll indicator ── */
+    .hero-scroll {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.5rem;
+      letter-spacing: 0.25em;
+      color: #383838;
+      text-transform: uppercase;
+      animation: fade-up 2s ease-in-out infinite alternate;
+    }
+    @keyframes fade-up {
+      0% { opacity: 0.3; transform: translateY(0); }
+      100% { opacity: 0.7; transform: translateY(-4px); }
+    }
+    .hero-scroll-line {
+      width: 1px;
+      height: 32px;
+      background: linear-gradient(to bottom, #383838, transparent);
+    }
+
+    .hero-meta {
+      position: absolute;
+      bottom: 2.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--grey-text);
+      text-transform: uppercase;
+      display: flex;
+      gap: 3rem;
+    }
+
+    /* ── Eye decorations scattered ── */
+    .eye-deco {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.07;
+    }
+
+    /* ── Eye divider row ── */
+    .eye-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      padding: 1.4rem 3rem;
+      background: var(--black);
+      position: relative;
+      z-index: 1;
+    }
+    .eye-divider::before,
+    .eye-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #1a1a1a;
+    }
+
+    /* ── Blinking eye in nav ── */
+    @keyframes blink {
+      0%, 90%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.07); }
+    }
+    .nav-eye {
+      display: inline-block;
+      animation: blink 6s ease-in-out infinite;
+      vertical-align: middle;
+      margin-right: 0.5rem;
+    }
+
+    /* ── Gaze item eye icon ── */
+    .gaze-eye {
+      margin-bottom: 0.9rem;
+      opacity: 0.3;
+      transition: opacity 0.3s;
+    }
+    .gaze-item:hover .gaze-eye { opacity: 0.65; }
+
+    /* ── Eye float animation ── */
+    @keyframes float-eye {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .eye-float  { animation: float-eye 8s ease-in-out infinite; }
+    .eye-float-2 { animation: float-eye 11s ease-in-out 1.5s infinite; }
+    .eye-float-3 { animation: float-eye 6.5s ease-in-out 3s infinite; }
+
+    /* ── Film entry eye watermark ── */
+    .poster-slot .eye-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0.05;
+      transition: opacity 0.4s;
+    }
+    .film-entry:hover .poster-slot .eye-watermark { opacity: 0.12; }
+
+    /* ── Section base ── */
+    section {
+      position: relative;
+      z-index: 1;
+      padding: 6rem 3rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--red);
+      margin-bottom: 1.2rem;
+    }
+
+    .section-title {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 300;
+      line-height: 1.1;
+      margin-bottom: 2rem;
+    }
+
+    hr.divider {
+      border: none;
+      border-top: 1px solid #222;
+      margin: 0;
+    }
+
+    /* ── Trailer Section ── */
+    #trailer {
+      background: #0d0d0d;
+      max-width: 100%;
+      padding: 5rem 3rem;
+    }
+    #trailer .inner {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .trailer-placeholder {
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: #111;
+      border: 1px solid #222;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      position: relative;
+      overflow: hidden;
+      margin-top: 2.5rem;
+    }
+    .trailer-placeholder::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 40px,
+        rgba(192,57,43,0.02) 40px,
+        rgba(192,57,43,0.02) 41px
+      );
+    }
+    .trailer-placeholder .play-icon {
+      width: 60px; height: 60px;
+      border: 1px solid rgba(240,236,228,0.2);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .trailer-placeholder .play-icon svg { margin-left: 4px; }
+    .trailer-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: var(--grey-text);
+      text-transform: uppercase;
+    }
+    /* ── INSERT TRAILER HERE comment is visible in code ── */
+
+    /* ── Programme ── */
+    #programme { border-top: 1px solid #1a1a1a; }
+
+    .film-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin-top: 3rem;
+    }
+
+    .film-entry {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 2.5rem;
+      padding: 2.5rem 0;
+      border-bottom: 1px solid #161616;
+      transition: background 0.3s;
+      position: relative;
+    }
+    .film-entry::before {
+      content: '';
+      position: absolute;
+      left: -3rem; top: 0; bottom: 0;
+      width: 2px;
+      background: var(--red);
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 0.35s ease;
+    }
+    .film-entry:hover::before { transform: scaleY(1); }
+
+    .poster-slot {
+      aspect-ratio: 2/3;
+      background: #111;
+      border: 1px solid #1e1e1e;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+    .poster-slot img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      position: absolute; inset: 0;
+      display: none;
+    }
+    .poster-slot .poster-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 1.6rem;
+      color: #222;
+      font-weight: 700;
+    }
+    .poster-slot .poster-hint {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.45rem;
+      letter-spacing: 0.15em;
+      color: #2a2a2a;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 0 0.6rem;
+    }
+    .poster-slot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(192,57,43,0.0);
+      transition: background 0.3s;
+    }
+    .film-entry:hover .poster-slot::after {
+      background: rgba(192,57,43,0.06);
+    }
+
+    .film-info {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+
+    .film-year {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.58rem;
+      color: var(--red);
+      letter-spacing: 0.15em;
+    }
+    .film-title {
+      font-size: clamp(1.4rem, 2.5vw, 2rem);
+      font-weight: 300;
+      line-height: 1.15;
+    }
+    .film-director {
+      font-size: 0.95rem;
+      font-style: italic;
+      color: var(--grey-text);
+    }
+    .film-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.52rem;
+      letter-spacing: 0.1em;
+      color: var(--red);
+      text-transform: uppercase;
+      opacity: 0.8;
+    }
+    .film-desc {
+      font-size: 1rem;
+      line-height: 1.8;
+      color: #9a9288;
+      max-width: 580px;
+      margin-top: 0.3rem;
+      border-left: 1px solid #222;
+      padding-left: 1rem;
+    }
+
+    /* ── Three Gazes ── */
+    #gazes { border-top: 1px solid #1a1a1a; }
+
+    .gazes-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      margin-top: 3rem;
+    }
+    .gaze-item {
+      padding: 2.5rem 2rem;
+      background: #0e0e0e;
+      border: 1px solid #151515;
+      position: relative;
+      overflow: hidden;
+    }
+    .gaze-item::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 2px; height: 0;
+      background: var(--red);
+      transition: height 0.4s ease;
+    }
+    .gaze-item:hover::before { height: 100%; }
+
+    .gaze-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--red);
+      letter-spacing: 0.2em;
+      margin-bottom: 1rem;
+    }
+    .gaze-name {
+      font-size: 1.4rem;
+      font-weight: 300;
+      margin-bottom: 0.8rem;
+    }
+    .gaze-desc {
+      font-size: 0.9rem;
+      color: var(--grey-text);
+      line-height: 1.7;
+    }
+    .gaze-films {
+      margin-top: 1.2rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.55rem;
+      color: #555;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* ── Curatorial Note ── */
+    #note { border-top: 1px solid #1a1a1a; }
+
+    .note-body {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 4rem;
+      margin-top: 3rem;
+    }
+    .note-aside {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: var(--grey-text);
+      text-transform: uppercase;
+      line-height: 2;
+      padding-top: 0.3rem;
+    }
+    .note-text p {
+      font-size: 1.1rem;
+      line-height: 1.9;
+      color: #c0b8ac;
+      margin-bottom: 1.5rem;
+    }
+    .note-text p:first-child::first-letter {
+      font-size: 3.5rem;
+      float: left;
+      line-height: 0.75;
+      margin: 0.1em 0.08em 0 0;
+      color: var(--white);
+      font-weight: 300;
+    }
+    blockquote {
+      border-left: 2px solid var(--red);
+      padding: 0.5rem 0 0.5rem 1.5rem;
+      margin: 2rem 0;
+      font-style: italic;
+      font-size: 1.2rem;
+      color: var(--white);
+    }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid #1a1a1a;
+      padding: 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      color: #444;
+      text-transform: uppercase;
+    }
+    .footer-eye {
+      opacity: 0.15;
+    }
+
+    /* ── Eye SVG inline ── */
+    .eye-svg-inline {
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    /* ── Scan line animation ── */
+    @keyframes scanline {
+      0% { transform: translateY(-100%); }
+      100% { transform: translateY(100vh); }
+    }
+    .scanline {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent, rgba(192,57,43,0.08), transparent);
+      pointer-events: none;
+      z-index: 50;
+      animation: scanline 8s linear infinite;
+    }
+
+    /* ── Fade-in on scroll ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+
+    /* ── REAL MEDIA INSERTS: posters + local trailer ── */
+    .poster-slot img.poster-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+      display: block;
+      opacity: 0;
+      z-index: 1;
+      transition: opacity 0.35s ease;
+    }
+    .poster-slot.has-poster img.poster-img {
+      opacity: 1;
+    }
+    .poster-slot.has-poster .poster-num,
+    .poster-slot.has-poster .poster-hint,
+    .poster-slot.has-poster .eye-watermark {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .poster-slot.has-poster::after {
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .trailer-placeholder.media-video-box {
+      background: #000;
+      padding: 0;
+    }
+    .trailer-placeholder.media-video-box::before {
+      pointer-events: none;
+      z-index: 2;
+    }
+    .festival-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      background: #000;
+    }
+    .media-file-note {
+      position: absolute;
+      left: 1rem;
+      bottom: 0.8rem;
+      z-index: 3;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.48rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(240,236,228,0.45);
+      pointer-events: none;
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 1rem 1.5rem; }
+      .nav-links { display: none; }
+      section { padding: 4rem 1.5rem; }
+      .gazes-grid { grid-template-columns: 1fr; }
+      .note-body { grid-template-columns: 1fr; gap: 2rem; }
+      .film-entry { grid-template-columns: 100px 1fr; gap: 1.2rem; padding: 1.8rem 0; }
+      .film-entry::before { left: -1.5rem; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+  <script>
+    // Media fallback for poster images. Keep these functions before images load.
+    function markPosterLoaded(img) {
+      const slot = img.closest('.poster-slot');
+      if (slot) slot.classList.add('has-poster');
+    }
+
+    function tryNextMedia(img) {
+      const fallbacks = (img.dataset.fallbacks || '')
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+      const index = Number(img.dataset.fallbackIndex || 0);
+      if (index < fallbacks.length) {
+        img.dataset.fallbackIndex = index + 1;
+        img.src = fallbacks[index];
+      } else {
+        img.style.display = 'none';
+      }
+    }
+  </script>
+</head>
+<body>
+
+<!--
+MEDIA FILE STRUCTURE — Put your media files in these exact folders/names:
+
+index.html
+images/
+  gatsby.jpg            = The Great Gatsby poster
+  farewell.jpg          = Farewell My Concubine poster
+  social-network.jpg    = The Social Network poster
+  substance.jpg         = The Substance poster
+  american-psycho.jpg   = American Psycho poster
+  trailer-cover.jpg     = optional video cover image
+videos/
+  trailer.mp4           = your festival trailer video
+
+Image fallback is enabled:
+gatsby.png / gatsby.jpeg / gatsby.webp also work if you keep the same base name.
+For video, use videos/trailer.mp4.
+-->
+
+<!-- Scanline effect -->
+<div class="scanline"></div>
+
+<!-- Cursor eye -->
+<div id="cursor">
+  <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="18" cy="18" rx="17" ry="10" stroke="#f0ece4" stroke-width="1"/>
+    <circle cx="18" cy="18" r="5" fill="#c0392b"/>
+    <circle cx="19.5" cy="16.5" r="1.5" fill="rgba(240,236,228,0.6)"/>
+  </svg>
+</div>
+
+<!-- Scattered eye background -->
+<div class="eye-bg" aria-hidden="true">
+  <!-- Eyes scattered at various positions -->
+  <svg style="top:8%;left:5%;width:120px" viewBox="0 0 120 60"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="14" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="5" fill="#f0ece4"/></svg>
+  <svg style="top:15%;right:8%;width:80px" viewBox="0 0 120 60"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="14" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="5" fill="#f0ece4"/></svg>
+  <svg style="top:40%;left:2%;width:60px" viewBox="0 0 120 60"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="14" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="5" fill="#f0ece4"/></svg>
+  <svg style="top:60%;right:3%;width:100px" viewBox="0 0 120 60"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="14" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="5" fill="#f0ece4"/></svg>
+  <svg style="top:80%;left:15%;width:70px" viewBox="0 0 120 60"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="14" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="5" fill="#f0ece4"/></svg>
+  <svg style="top:50%;left:50%;width:150px;opacity:0.025" viewBox="0 0 120 60"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="14" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="5" fill="#f0ece4"/></svg>
+</div>
+
+<!-- Navigation -->
+<nav>
+  <span class="nav-logo"><span class="nav-eye"><svg width="13" height="8" viewBox="0 0 26 14" fill="none"><ellipse cx="13" cy="7" rx="12" ry="6" stroke="#c0392b" stroke-width="1.2"/><circle cx="13" cy="7" r="3" fill="#c0392b"/></svg></span> TO BE SEEN</span>
+  <div class="nav-links">
+    <a href="#trailer">Trailer</a>
+    <a href="#programme">Programme</a>
+    <a href="#gazes">Three Gazes</a>
+    <a href="#note">Curatorial Note</a>
+  </div>
+</nav>
+
+<!-- ── HERO ── -->
+<div id="hero">
+  <!-- large faint eye behind title -->
+  <svg class="eye-deco" style="width:70vw;max-width:900px;top:50%;left:50%;transform:translate(-50%,-50%)" viewBox="0 0 400 200" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <ellipse cx="200" cy="100" rx="198" ry="96" stroke="#f0ece4" stroke-width="0.8"/>
+    <circle cx="200" cy="100" r="58" stroke="#f0ece4" stroke-width="0.8"/>
+    <circle cx="200" cy="100" r="24" stroke="#c0392b" stroke-width="0.5" fill="none"/>
+    <circle cx="200" cy="100" r="8" fill="#c0392b" opacity="0.4"/>
+  </svg>
+  <!-- small floating eye decorations -->
+  <svg class="eye-deco eye-float" style="width:60px;position:absolute;top:18%;left:8%;opacity:0.12" viewBox="0 0 120 60" fill="none" aria-hidden="true"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#c0392b" stroke-width="1.5"/><circle cx="60" cy="30" r="12" stroke="#c0392b" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="4" fill="#c0392b" opacity="0.6"/></svg>
+  <svg class="eye-deco eye-float-2" style="width:40px;position:absolute;top:22%;right:10%;opacity:0.1" viewBox="0 0 120 60" fill="none" aria-hidden="true"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1.5"/><circle cx="60" cy="30" r="12" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="4" fill="#f0ece4" opacity="0.4"/></svg>
+  <svg class="eye-deco eye-float-3" style="width:50px;position:absolute;bottom:20%;left:12%;opacity:0.09" viewBox="0 0 120 60" fill="none" aria-hidden="true"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1.5"/><circle cx="60" cy="30" r="12" stroke="#f0ece4" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="4" fill="#f0ece4" opacity="0.4"/></svg>
+  <svg class="eye-deco eye-float-2" style="width:35px;position:absolute;bottom:25%;right:9%;opacity:0.1" viewBox="0 0 120 60" fill="none" aria-hidden="true"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#c0392b" stroke-width="1.5"/><circle cx="60" cy="30" r="12" stroke="#c0392b" stroke-width="1" fill="none"/><circle cx="60" cy="30" r="4" fill="#c0392b" opacity="0.5"/></svg>
+
+  <p class="hero-eyebrow">A Film Festival on Identity &amp; Visibility</p>
+  <h1 class="hero-title">TO<br /><em>BE</em><br />SEEN</h1>
+
+  <!-- Ornamental rule with eye -->
+  <div class="hero-rule" aria-hidden="true">
+    <div class="hero-rule-line"></div>
+    <svg width="28" height="14" viewBox="0 0 56 28" fill="none"><ellipse cx="28" cy="14" rx="27" ry="13" stroke="#c0392b" stroke-width="1"/><circle cx="28" cy="14" r="6" stroke="#c0392b" stroke-width="0.8" fill="none"/><circle cx="28" cy="14" r="2.5" fill="#c0392b" opacity="0.7"/></svg>
+    <div class="hero-rule-line right"></div>
+  </div>
+
+  <p class="hero-sub">Five films. Five selves performed under the weight of being watched.</p>
+
+  <!-- Film strip -->
+  <div class="hero-films">
+    <div class="hero-film-item">The Great Gatsby<span>2013 · Luhrmann</span></div>
+    <div class="hero-film-item">Farewell My Concubine<span>1993 · Chen Kaige</span></div>
+    <div class="hero-film-item">The Social Network<span>2010 · Fincher</span></div>
+    <div class="hero-film-item">The Substance<span>2024 · Fargeat</span></div>
+    <div class="hero-film-item">American Psycho<span>2000 · Harron</span></div>
+  </div>
+
+  <div class="hero-question">Who are you performing for?</div>
+
+  <!-- Scroll indicator -->
+  <div class="hero-scroll" aria-hidden="true">
+    <div class="hero-scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+
+  <div class="hero-meta">
+    <span>Five Films</span>
+    <span>1993 — 2024</span>
+    <span>The Self &amp; The Gaze</span>
+  </div>
+</div>
+
+<hr class="divider" />
+
+<!-- ── TRAILER ── -->
+<div id="trailer">
+  <div class="inner">
+    <p class="section-label reveal">Festival Trailer</p>
+    <h2 class="section-title reveal">Watch the Trailer</h2>
+
+    <!-- ═══════════════════════════════════════════════
+         INSERT YOUR TRAILER HERE
+         Replace this entire .trailer-placeholder div
+         with your <video> or <iframe> embed.
+
+         Example for a local video file:
+           <video controls width="100%" poster="poster.jpg">
+             <source src="trailer.mp4" type="video/mp4">
+           </video>
+
+         Example for YouTube embed:
+           <iframe width="100%" style="aspect-ratio:16/9"
+             src="https://www.youtube.com/embed/YOUR_ID"
+             frameborder="0" allowfullscreen></iframe>
+    ═══════════════════════════════════════════════ -->
+    <div class="trailer-placeholder reveal media-video-box">
+      <!-- Your video file should be: videos/trailer.mp4 -->
+      <video class="festival-video" controls preload="metadata" poster="images/trailer-cover.jpg">
+        <source src="videos/trailer.mp4" type="video/mp4" />
+        <source src="videos/trailer.webm" type="video/webm" />
+        Your browser does not support the video tag. Please open videos/trailer.mp4 directly.
+      </video>
+      <span class="media-file-note">videos/trailer.mp4</span>
+    </div>
+
+  </div>
+</div>
+
+<div class="eye-divider" aria-hidden="true">
+  <svg class="eye-float" width="22" height="12" viewBox="0 0 44 22" fill="none"><ellipse cx="22" cy="11" rx="21" ry="10" stroke="#c0392b" stroke-width="1"/><circle cx="22" cy="11" r="4.5" stroke="#c0392b" stroke-width="0.8" fill="none"/><circle cx="22" cy="11" r="2" fill="#c0392b" opacity="0.5"/></svg>
+  <svg class="eye-float-2" width="16" height="9" viewBox="0 0 44 22" fill="none"><ellipse cx="22" cy="11" rx="21" ry="10" stroke="#444" stroke-width="1"/><circle cx="22" cy="11" r="4.5" stroke="#444" stroke-width="0.8" fill="none"/><circle cx="22" cy="11" r="2" fill="#444"/></svg>
+  <svg class="eye-float-3" width="22" height="12" viewBox="0 0 44 22" fill="none"><ellipse cx="22" cy="11" rx="21" ry="10" stroke="#c0392b" stroke-width="1"/><circle cx="22" cy="11" r="4.5" stroke="#c0392b" stroke-width="0.8" fill="none"/><circle cx="22" cy="11" r="2" fill="#c0392b" opacity="0.5"/></svg>
+</div>
+
+<!-- ── PROGRAMME ── -->
+<section id="programme">
+  <p class="section-label reveal">Programme</p>
+  <h2 class="section-title reveal">Five Films, Five Selves</h2>
+  <p class="reveal" style="color:var(--grey-text);font-size:1.1rem;max-width:600px;line-height:1.8;margin-bottom:1rem;">
+    From the gilded parties of Long Island to the surgical horror of a television studio, each film maps a different anatomy of the watched self.
+  </p>
+
+  <div class="film-list">
+
+    <!-- Film 1 -->
+    <div class="film-entry reveal">
+      <div class="poster-slot">
+        <!-- ═══════════════════════════════
+             INSERT POSTER 1 IMAGE HERE
+             <img src="poster-gatsby.jpg" alt="The Great Gatsby poster" style="display:block">
+        ═══════════════════════════════ -->
+        <span class="poster-num">01</span>
+        <span class="poster-hint">Insert Poster</span>
+        <div class="eye-watermark"><svg width="80" height="40" viewBox="0 0 120 60" fill="none"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1.5"/><circle cx="60" cy="30" r="14" stroke="#f0ece4" stroke-width="1.5"/><circle cx="60" cy="30" r="5" fill="#f0ece4"/></svg></div>
+        <img class="poster-img" src="images/gatsby.jpg" data-fallbacks="images/gatsby.png,images/gatsby.jpeg,images/gatsby.webp" alt="The Great Gatsby poster" onload="markPosterLoaded(this)" onerror="tryNextMedia(this)" />
+      </div>
+      <div class="film-info">
+        <span class="film-year">2013 · Baz Luhrmann</span>
+        <h3 class="film-title">The Great Gatsby</h3>
+        <p class="film-tag">Social Performance · The Class Gaze</p>
+        <p class="film-desc">
+          Gatsby's mansion, parties, and silk shirts are not personal pleasures — they are a meticulously staged self-display. His entire existence depends on the gaze of others to validate who he has become. Luhrmann's use of aerial shots and crowd panoramas visually emphasises the individual's smallness under the pressure of being watched, revealing how identity in the pursuit of class recognition is always performed for an imagined audience.
+        </p>
+      </div>
+    </div>
+
+    <!-- Film 2 -->
+    <div class="film-entry reveal">
+      <div class="poster-slot">
+        <!-- ═══════════════════════════════
+             INSERT POSTER 2 IMAGE HERE
+        ═══════════════════════════════ -->
+        <span class="poster-num">02</span>
+        <span class="poster-hint">Insert Poster</span>
+        <div class="eye-watermark"><svg width="80" height="40" viewBox="0 0 120 60" fill="none"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1.5"/><circle cx="60" cy="30" r="14" stroke="#f0ece4" stroke-width="1.5"/><circle cx="60" cy="30" r="5" fill="#f0ece4"/></svg></div>
+        <img class="poster-img" src="images/farewell.jpg" data-fallbacks="images/farewell.png,images/farewell.jpeg,images/farewell.webp" alt="Farewell My Concubine poster" onload="markPosterLoaded(this)" onerror="tryNextMedia(this)" />
+      </div>
+      <div class="film-info">
+        <span class="film-year">1993 · Chen Kaige</span>
+        <h3 class="film-title">Farewell My Concubine</h3>
+        <p class="film-tag">Performance · Identity Collapse</p>
+        <p class="film-desc">
+          Cheng Dieyi's identity is built entirely on the continuous confirmation of an external gaze. The aria <em>"I am by nature a girl"</em> is not merely a line — it is the very foundation of his self. When the political upheavals of modern China shatter the conditions of that watching, his identity collapses with them. The film's most devastating sequence — Dieyi forced to denounce himself before a crowd — shows the gaze operating as an instrument of power.
+        </p>
+      </div>
+    </div>
+
+    <!-- Film 3 -->
+    <div class="film-entry reveal">
+      <div class="poster-slot">
+        <!-- ═══════════════════════════════
+             INSERT POSTER 3 IMAGE HERE
+        ═══════════════════════════════ -->
+        <span class="poster-num">03</span>
+        <span class="poster-hint">Insert Poster</span>
+        <div class="eye-watermark"><svg width="80" height="40" viewBox="0 0 120 60" fill="none"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1.5"/><circle cx="60" cy="30" r="14" stroke="#f0ece4" stroke-width="1.5"/><circle cx="60" cy="30" r="5" fill="#f0ece4"/></svg></div>
+        <img class="poster-img" src="images/social-network.jpg" data-fallbacks="images/social-network.png,images/social-network.jpeg,images/social-network.webp" alt="The Social Network poster" onload="markPosterLoaded(this)" onerror="tryNextMedia(this)" />
+      </div>
+      <div class="film-info">
+        <span class="film-year">2010 · David Fincher</span>
+        <h3 class="film-title">The Social Network</h3>
+        <p class="film-tag">Digital Visibility · Platform Gaze</p>
+        <p class="film-desc">
+          Zuckerberg's motivation is not profit — it is the desire to be recognised and seen. By building Facebook, he transforms individuals into displayable, quantifiable, and evaluable objects, restructuring visibility itself at a systemic level. The film's alternating flashback and deposition structure keeps Zuckerberg perpetually under scrutiny: the architect of a watching machine who cannot escape being watched. He creates the platform gaze, and is consumed by it.
+        </p>
+      </div>
+    </div>
+
+    <!-- Film 4 -->
+    <div class="film-entry reveal">
+      <div class="poster-slot">
+        <!-- ═══════════════════════════════
+             INSERT POSTER 4 IMAGE HERE
+        ═══════════════════════════════ -->
+        <span class="poster-num">04</span>
+        <span class="poster-hint">Insert Poster</span>
+        <div class="eye-watermark"><svg width="80" height="40" viewBox="0 0 120 60" fill="none"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1.5"/><circle cx="60" cy="30" r="14" stroke="#f0ece4" stroke-width="1.5"/><circle cx="60" cy="30" r="5" fill="#f0ece4"/></svg></div>
+        <img class="poster-img" src="images/substance.jpg" data-fallbacks="images/substance.png,images/substance.jpeg,images/substance.webp" alt="The Substance poster" onload="markPosterLoaded(this)" onerror="tryNextMedia(this)" />
+      </div>
+      <div class="film-info">
+        <span class="film-year">2024 · Coralie Fargeat</span>
+        <h3 class="film-title">The Substance</h3>
+        <p class="film-tag">Body Horror · The Internalized Gaze</p>
+        <p class="film-desc">
+          The most radical visual statement in the programme. The film traces a chain — mirror, television screen, billboard — in which a woman first scrutinises herself, finds her image rejected by the media gaze, and then injects a substance to manufacture a younger, more watchable body in her place. External evaluation has been so completely internalised that it becomes direct bodily intervention. Among these five films, <em>The Substance</em> marks the point where anxiety turns to disintegration.
+        </p>
+      </div>
+    </div>
+
+    <!-- Film 5 -->
+    <div class="film-entry reveal">
+      <div class="poster-slot">
+        <!-- ═══════════════════════════════
+             INSERT POSTER 5 IMAGE HERE
+        ═══════════════════════════════ -->
+        <span class="poster-num">05</span>
+        <span class="poster-hint">Insert Poster</span>
+        <div class="eye-watermark"><svg width="80" height="40" viewBox="0 0 120 60" fill="none"><ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1.5"/><circle cx="60" cy="30" r="14" stroke="#f0ece4" stroke-width="1.5"/><circle cx="60" cy="30" r="5" fill="#f0ece4"/></svg></div>
+        <img class="poster-img" src="images/american-psycho.jpg" data-fallbacks="images/american-psycho.png,images/american-psycho.jpeg,images/american-psycho.webp" alt="American Psycho poster" onload="markPosterLoaded(this)" onerror="tryNextMedia(this)" />
+      </div>
+      <div class="film-info">
+        <span class="film-year">2000 · Mary Harron</span>
+        <h3 class="film-title">American Psycho</h3>
+        <p class="film-tag">Symbol · The Hollow Self</p>
+        <p class="film-desc">
+          Patrick Bateman's identity is almost entirely constructed from business cards, tailored suits, and restaurant reservations — consumer symbols that replace any interior selfhood. The business card scene is the programme's starkest image of social comparison: a visible, quantified ranking of worth. His visible panic at a superior card exposes the catastrophic fragility of an identity built purely on external recognition. When the surface is everything, there is nothing underneath.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="eye-divider" aria-hidden="true">
+  <svg class="eye-float-2" width="18" height="10" viewBox="0 0 44 22" fill="none"><ellipse cx="22" cy="11" rx="21" ry="10" stroke="#444" stroke-width="1"/><circle cx="22" cy="11" r="4.5" stroke="#444" stroke-width="0.8" fill="none"/><circle cx="22" cy="11" r="2" fill="#444"/></svg>
+  <svg class="eye-float" width="26" height="14" viewBox="0 0 44 22" fill="none"><ellipse cx="22" cy="11" rx="21" ry="10" stroke="#c0392b" stroke-width="1"/><circle cx="22" cy="11" r="4.5" stroke="#c0392b" stroke-width="0.8" fill="none"/><circle cx="22" cy="11" r="2" fill="#c0392b" opacity="0.6"/></svg>
+  <svg class="eye-float-3" width="18" height="10" viewBox="0 0 44 22" fill="none"><ellipse cx="22" cy="11" rx="21" ry="10" stroke="#444" stroke-width="1"/><circle cx="22" cy="11" r="4.5" stroke="#444" stroke-width="0.8" fill="none"/><circle cx="22" cy="11" r="2" fill="#444"/></svg>
+</div>
+
+<!-- ── THREE GAZES ── -->
+<section id="gazes" style="max-width:100%;padding-left:0;padding-right:0">
+  <div style="max-width:1100px;margin:0 auto;padding:0 3rem">
+    <p class="section-label reveal">Framework</p>
+    <h2 class="section-title reveal">Three Structures of the Gaze</h2>
+  </div>
+
+  <div class="gazes-grid" style="max-width:1100px;margin:2rem auto 0;padding:0 3rem">
+    <div class="gaze-item reveal">
+      <div class="gaze-eye"><svg width="36" height="18" viewBox="0 0 72 36" fill="none"><ellipse cx="36" cy="18" rx="35" ry="17" stroke="#c0392b" stroke-width="1.2"/><circle cx="36" cy="18" r="8" stroke="#c0392b" stroke-width="1" fill="none"/><circle cx="36" cy="18" r="3" fill="#c0392b"/></svg></div>
+      <p class="gaze-num">I —</p>
+      <h3 class="gaze-name">The Social Stage</h3>
+      <p class="gaze-desc">Identity performed for the validation of a social class. The self is a costume — carefully chosen, endlessly adjusted, never quite real.</p>
+      <p class="gaze-films">Gatsby · Farewell My Concubine</p>
+    </div>
+    <div class="gaze-item reveal">
+      <div class="gaze-eye"><svg width="36" height="18" viewBox="0 0 72 36" fill="none"><ellipse cx="36" cy="18" rx="35" ry="17" stroke="#c0392b" stroke-width="1.2"/><circle cx="36" cy="18" r="8" stroke="#c0392b" stroke-width="1" fill="none"/><circle cx="36" cy="18" r="3" fill="#c0392b"/></svg></div>
+      <p class="gaze-num">II —</p>
+      <h3 class="gaze-name">The Platform Gaze</h3>
+      <p class="gaze-desc">Visibility as infrastructure. In the digital age, to be seen is to exist. The platform quantifies the self — likes, followers, reach — until the person becomes a metric.</p>
+      <p class="gaze-films">The Social Network</p>
+    </div>
+    <div class="gaze-item reveal">
+      <div class="gaze-eye"><svg width="36" height="18" viewBox="0 0 72 36" fill="none"><ellipse cx="36" cy="18" rx="35" ry="17" stroke="#c0392b" stroke-width="1.2"/><circle cx="36" cy="18" r="8" stroke="#c0392b" stroke-width="1" fill="none"/><circle cx="36" cy="18" r="3" fill="#c0392b"/></svg></div>
+      <p class="gaze-num">III —</p>
+      <h3 class="gaze-name">The Internalized Eye</h3>
+      <p class="gaze-desc">When external judgement is so thoroughly absorbed that the self polices itself. The watcher has moved inside. The body becomes the battleground.</p>
+      <p class="gaze-films">The Substance · American Psycho</p>
+    </div>
+  </div>
+</section>
+
+<div class="eye-divider" aria-hidden="true">
+  <svg class="eye-float-3" width="22" height="12" viewBox="0 0 44 22" fill="none"><ellipse cx="22" cy="11" rx="21" ry="10" stroke="#c0392b" stroke-width="1"/><circle cx="22" cy="11" r="4.5" stroke="#c0392b" stroke-width="0.8" fill="none"/><circle cx="22" cy="11" r="2" fill="#c0392b" opacity="0.5"/></svg>
+  <svg class="eye-float-2" width="14" height="8" viewBox="0 0 44 22" fill="none"><ellipse cx="22" cy="11" rx="21" ry="10" stroke="#333" stroke-width="1"/><circle cx="22" cy="11" r="4.5" stroke="#333" stroke-width="0.8" fill="none"/><circle cx="22" cy="11" r="2" fill="#333"/></svg>
+  <svg class="eye-float" width="22" height="12" viewBox="0 0 44 22" fill="none"><ellipse cx="22" cy="11" rx="21" ry="10" stroke="#c0392b" stroke-width="1"/><circle cx="22" cy="11" r="4.5" stroke="#c0392b" stroke-width="0.8" fill="none"/><circle cx="22" cy="11" r="2" fill="#c0392b" opacity="0.5"/></svg>
+</div>
+
+<!-- ── CURATORIAL NOTE ── -->
+<section id="note">
+  <p class="section-label reveal">Curatorial Note</p>
+  <h2 class="section-title reveal">On Visibility &amp; the Performing Self</h2>
+
+  <div class="note-body">
+    <div class="note-aside reveal">
+      <p>Curator's Statement</p>
+      <br />
+      <p>Five Films</p>
+      <p>Three Decades</p>
+      <p>Two Cultures</p>
+      <br />
+      <p>Hollywood · Chinese Cinema</p>
+    </div>
+    <div class="note-text reveal">
+      <p>
+        Cinema has always been about looking. But in an era of social media, algorithmic visibility and curated self-presentation, the question of who watches and who is watched has migrated from the screen into the fabric of everyday life.
+      </p>
+      <blockquote>
+        "The self is no longer expressed — it is performed, managed, and optimised for an imagined audience."
+      </blockquote>
+      <p>
+        TO BE SEEN brings together five films spanning thirty years and two cinematic traditions. Each traces a distinct path through the same territory: the pressure of being seen, and what it costs the self to remain visible. From Gatsby's extravagant parties — built entirely to be witnessed — to the body horror of <em>The Substance</em>, where a woman literally manufactures a newer, more watchable version of herself, these films share an anatomy of performance under surveillance.
+      </p>
+      <p>
+        The films are arranged as a progressive structure: from the construction of identity, through its regulation and amplification, to its final collapse. Together, they form not a catalogue of characters but a single, extended argument — that in contemporary media culture, the self is shaped in the act of being seen.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div>
+    <svg class="footer-eye" width="40" height="20" viewBox="0 0 120 60" fill="none">
+      <ellipse cx="60" cy="30" rx="58" ry="28" stroke="#f0ece4" stroke-width="1.5"/>
+      <circle cx="60" cy="30" r="14" stroke="#f0ece4" stroke-width="1.5"/>
+      <circle cx="60" cy="30" r="5" fill="#f0ece4"/>
+    </svg>
+  </div>
+  <span>TO BE SEEN — Film Festival</span>
+  <span>You are being watched.</span>
+</footer>
+
+<script>
+  // ── Eye cursor follows mouse ──
+  const cursor = document.getElementById('cursor');
+  let mx = 0, my = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  // ── Pupil reacts to page center (eye looks around) ──
+  const pupil = cursor.querySelector('circle[fill="#c0392b"]');
+  document.addEventListener('mousemove', e => {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    const dx = (e.clientX - cx) / cx;
+    const dy = (e.clientY - cy) / cy;
+    pupil.setAttribute('cx', 18 + dx * 3);
+    pupil.setAttribute('cy', 18 + dy * 3);
+  });
+
+  // ── Scroll reveal ──
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+
+  // ── Eye background pupils follow mouse (subtle) ──
+  const bgEyes = document.querySelectorAll('.eye-bg svg');
+  document.addEventListener('mousemove', e => {
+    const px = e.clientX / window.innerWidth;
+    const py = e.clientY / window.innerHeight;
+    bgEyes.forEach(svg => {
+      const dot = svg.querySelector('circle[fill="#f0ece4"]');
+      if (dot) {
+        const vb = svg.viewBox.baseVal;
+        const cx = vb.width / 2, cy = vb.height / 2;
+        dot.setAttribute('cx', cx + (px - 0.5) * 6);
+        dot.setAttribute('cy', cy + (py - 0.5) * 4);
+      }
+    });
+  });
+
+  // ── Stagger reveal delays ──
+  document.querySelectorAll('.film-entry.reveal').forEach((el, i) => {
+    el.style.transitionDelay = (i * 0.1) + 's';
+  });
+</script>
+</body>
+</html>
